@@ -1,0 +1,5 @@
+﻿node_modules/
+aimath.db
+aimath.db-shm
+aimath.db-wal
+.env
