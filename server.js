@@ -217,7 +217,27 @@ function clearSessionCookie(res) {
   res.setHeader('Set-Cookie', 'aimath_sid=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0');
 }
 
-function getCurrentUser(req) {
+function getStudentGrade(studentId, requestedGrade) {
+  const reqGrade = Number(requestedGrade);
+  const rows = db.prepare(`
+    SELECT c.grade
+    FROM class_members cm
+    JOIN classes c ON c.id = cm.class_id
+    WHERE cm.student_id = ?
+    ORDER BY c.rowid DESC
+  `).all(studentId);
+
+  if (reqGrade >= 5 && reqGrade <= 11 && rows.some(r => Number(r.grade) === reqGrade)) {
+    return reqGrade;
+  }
+  if (rows.length > 0) {
+    return Number(rows[0].grade);
+  }
+  if (reqGrade >= 5 && reqGrade <= 11) {
+    return reqGrade;
+  }
+  return 7;
+}function getCurrentUser(req) {
   const cookies = parseCookies(req);
   const token = cookies.aimath_sid;
   if (!token) return null;
